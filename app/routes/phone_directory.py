@@ -129,7 +129,7 @@ def export_csv():
     writer = csv.writer(output)
     writer.writerow(["Name", "Designation", "Department", "Extension"])
     contacts = PhoneContact.query.outerjoin(Department).filter(
-        PhoneContact.is_active.is_(True), Department.is_active.is_(True)
+        PhoneContact.is_active.is_(True), or_(Department.id.is_(None), Department.is_active.is_(True))
     ).order_by(PhoneContact.name.asc()).all()
     for contact in contacts:
         values = [contact.name or "", contact.designation or "", contact.department.name if contact.department else "", contact.extension]
