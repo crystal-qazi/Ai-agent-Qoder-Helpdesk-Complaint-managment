@@ -30,9 +30,9 @@
       </tr></thead>
       <tbody class="divide-y divide-gray-100">
       {% for contact in contacts %}<tr class="hover:bg-gray-50">
-        <td class="px-5 py-4 text-sm font-medium text-gray-900">{{ contact.name }}</td>
-        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.designation }}</td>
-        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.department.name }}</td>
+        <td class="px-5 py-4 text-sm font-medium text-gray-900">{{ contact.name or "—" }}</td>
+        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.designation or "—" }}</td>
+        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.department.name if contact.department else "—" }}</td>
         <td class="px-5 py-4 text-sm font-semibold text-primary-700">{{ contact.extension }}</td>
         {% if current_user.has_permission('phone_directory.edit') or current_user.has_permission('phone_directory.delete') %}<td class="px-5 py-4 text-right text-sm space-x-3">
           {% if current_user.has_permission('phone_directory.edit') %}<a class="text-primary-600" href="{{ url_for('phone_directory.edit', contact_id=contact.id) }}">Edit</a>{% endif %}
