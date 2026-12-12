@@ -1,0 +1,15 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ 'Edit' if contact else 'Add' }} Contact{% endblock %}
+{% block page_title %}{{ 'Edit Contact' if contact else 'Add Contact' }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl bg-white rounded-xl border border-gray-200 p-6">
+<form method="POST" class="space-y-5">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label class="form-label" for="name">Name</label><input class="form-input" id="name" name="name" maxlength="150" required value="{{ request.form.get('name', contact.name if contact else '') }}"></div>
+  <div><label class="form-label" for="designation">Designation</label><input class="form-input" id="designation" name="designation" maxlength="120" required value="{{ request.form.get('designation', contact.designation if contact else '') }}"></div>
+  <div><label class="form-label" for="department_id">Department</label><select class="form-select" id="department_id" name="department_id" required><option value="">Select department</option>{% for department in departments %}<option value="{{ department.id }}" {% if request.form.get('department_id', contact.department_id if contact else '')|string == department.id|string %}selected{% endif %}>{{ department.name }}</option>{% endfor %}</select></div>
+  <div><label class="form-label" for="extension">Extension</label><input class="form-input" id="extension" name="extension" maxlength="20" required value="{{ request.form.get('extension', contact.extension if contact else '') }}"></div>
+  <div class="flex gap-2"><button class="btn btn-primary" type="submit">Save Contact</button><a class="btn btn-secondary" href="{{ url_for('phone_directory.index') }}">Cancel</a></div>
+</form>
+</div>
+{% endblock %}

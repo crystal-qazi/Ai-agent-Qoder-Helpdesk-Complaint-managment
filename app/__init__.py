@@ -35,6 +35,7 @@ def create_app(config_name=None, config_overrides=None):
     from app.routes.admin import admin_bp
     from app.routes.reports import reports_bp
     from app.routes.notifications import notifications_bp
+    from app.routes.phone_directory import phone_directory_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -43,6 +44,7 @@ def create_app(config_name=None, config_overrides=None):
     app.register_blueprint(admin_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(phone_directory_bp)
     
     # Enforce forced password changes server-side. Hiding navigation is not
     # sufficient: every authenticated endpoint is blocked until the user

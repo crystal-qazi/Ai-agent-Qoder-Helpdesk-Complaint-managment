@@ -6,6 +6,7 @@ from app.routes.users import users_bp
 from app.routes.admin import admin_bp
 from app.routes.reports import reports_bp
 from app.routes.notifications import notifications_bp
+from app.routes.phone_directory import phone_directory_bp
 
 __all__ = [
     'auth_bp',
@@ -15,4 +16,5 @@ __all__ = [
     'admin_bp',
     'reports_bp',
     'notifications_bp',
+    'phone_directory_bp',
 ]
