@@ -57,6 +57,12 @@ PERMISSIONS = [
     ("software.manage", "Manage Software", "software", "manage"),
     ("audit.view", "View Audit Logs", "audit", "view"),
     ("notifications.view", "View Notifications", "notifications", "view"),
+    ("phone_directory.view", "View Phone Directory", "phone_directory", "view"),
+    ("phone_directory.create", "Create Phone Directory Contact", "phone_directory", "create"),
+    ("phone_directory.edit", "Edit Phone Directory Contact", "phone_directory", "edit"),
+    ("phone_directory.delete", "Delete Phone Directory Contact", "phone_directory", "delete"),
+    ("phone_directory.import", "Import Phone Directory Contacts", "phone_directory", "import"),
+    ("phone_directory.export", "Export Phone Directory Contacts", "phone_directory", "export"),
 ]
 
 ROLE_PERMISSIONS = {
@@ -70,6 +76,8 @@ ROLE_PERMISSIONS = {
         "comments.view_internal", "attachments.upload",
         "attachments.download_all", "attachments.delete",
         "reports.view", "reports.export", "users.view",
+        "phone_directory.view", "phone_directory.create", "phone_directory.edit",
+        "phone_directory.delete", "phone_directory.import", "phone_directory.export",
     ],
     "support_agent": [
         "dashboard.view", "complaints.create", "complaints.view_my",
@@ -77,11 +85,11 @@ ROLE_PERMISSIONS = {
         "complaints.change_status_own", "comments.add_internal",
         "comments.add_reporter_visible", "comments.view_internal",
         "attachments.upload", "attachments.download_all",
-        "reports.view", "reports.export", "notifications.view",
+        "reports.view", "reports.export", "notifications.view", "phone_directory.view",
     ],
     "user": [
         "dashboard.view", "complaints.create",
-        "comments.add_reporter_visible", "attachments.upload",
+        "comments.add_reporter_visible", "attachments.upload", "phone_directory.view",
         "attachments.delete_own",
     ],
 }
