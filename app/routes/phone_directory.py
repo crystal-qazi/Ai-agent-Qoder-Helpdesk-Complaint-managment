@@ -57,17 +57,16 @@ def create():
         name = (request.form.get("name") or "").strip()
         designation = (request.form.get("designation") or "").strip()
         extension = (request.form.get("extension") or "").strip()
-        department = Department.query.filter_by(
-            id=request.form.get("department_id", type=int), is_active=True
-        ).first()
-        if not name or not designation or not extension or not department:
-            flash("Name, designation, department, and extension are required.", "danger")
+        department_id = request.form.get("department_id", type=int)
+        department = Department.query.filter_by(id=department_id, is_active=True).first() if department_id else None
+        if not extension or (department_id and not department):
+            flash("Extension is required. Select a valid department if provided.", "danger")
         elif len(name) > 150 or len(designation) > 120 or len(extension) > 20:
             flash("One or more fields exceed the allowed length.", "danger")
         else:
             contact = PhoneContact(
-                name=name, designation=designation, department_id=department.id,
-                extension=extension,
+                name=name or None, designation=designation or None,
+                department_id=department.id if department else None, extension=extension,
             )
             contact.created_by_user_id = current_user.id
             contact.updated_by_user_id = current_user.id
@@ -88,18 +87,17 @@ def edit(contact_id):
         name = (request.form.get("name") or "").strip()
         designation = (request.form.get("designation") or "").strip()
         extension = (request.form.get("extension") or "").strip()
-        department = Department.query.filter_by(
-            id=request.form.get("department_id", type=int), is_active=True
-        ).first()
-        if not name or not designation or not extension or not department:
-            flash("Name, designation, department, and extension are required.", "danger")
+        department_id = request.form.get("department_id", type=int)
+        department = Department.query.filter_by(id=department_id, is_active=True).first() if department_id else None
+        if not extension or (department_id and not department):
+            flash("Extension is required. Select a valid department if provided.", "danger")
         elif len(name) > 150 or len(designation) > 120 or len(extension) > 20:
             flash("One or more fields exceed the allowed length.", "danger")
         else:
-            contact.name = name
-            contact.designation = designation
+            contact.name = name or None
+            contact.designation = designation or None
             contact.extension = extension
-            contact.department_id = department.id
+            contact.department_id = department.id if department else None
             contact.updated_by_user_id = current_user.id
             contact.version = (contact.version or 0) + 1
             db.session.add(contact)
@@ -165,16 +163,16 @@ def import_csv():
             rows = []
             for line, row in enumerate(reader, start=2):
                 values = {key: (row.get(key) or "").strip() for key in required}
-                if not all(values.values()):
-                    raise ValueError(f"Row {line}: all four fields are required.")
-                department = departments.get(values["Department"].casefold())
-                if not department:
+                if not values["Extension"]:
+                    raise ValueError(f"Row {line}: Extension is required.")
+                department = departments.get(values["Department"].casefold()) if values["Department"] else None
+                if values["Department"] and not department:
                     raise ValueError(f'Row {line}: unknown department "{values["Department"]}".')
                 if len(values["Name"]) > 150 or len(values["Designation"]) > 120 or len(values["Extension"]) > 20:
                     raise ValueError(f"Row {line}: a field exceeds its maximum length.")
                 rows.append(PhoneContact(
-                    name=values["Name"], designation=values["Designation"],
-                    department_id=department.id, extension=values["Extension"],
+                    name=values["Name"] or None, designation=values["Designation"] or None,
+                    department_id=department.id if department else None, extension=values["Extension"],
                     created_by_user_id=current_user.id, updated_by_user_id=current_user.id,
                 ))
             if not rows:
