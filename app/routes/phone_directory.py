@@ -33,7 +33,7 @@ def index():
     query = PhoneContact.query.filter_by(is_active=True)
     if search:
         pattern = f"%{search}%"
-        query = query.join(Department).filter(or_(
+        query = query.outerjoin(Department).filter(or_(
             PhoneContact.name.ilike(pattern),
             PhoneContact.designation.ilike(pattern),
             PhoneContact.extension.ilike(pattern),
@@ -128,12 +128,12 @@ def export_csv():
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["Name", "Designation", "Department", "Extension"])
-    contacts = PhoneContact.query.join(Department).filter(
+    contacts = PhoneContact.query.outerjoin(Department).filter(
         PhoneContact.is_active.is_(True), Department.is_active.is_(True)
     ).order_by(PhoneContact.name.asc()).all()
     for contact in contacts:
-        values = [contact.name, contact.designation, contact.department.name, contact.extension]
-        writer.writerow([("'" + value) if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value for value in values])
+        values = [contact.name or "", contact.designation or "", contact.department.name if contact.department else "", contact.extension]
+        writer.writerow([("'" + value) if (value or "").startswith(("=", "+", "-", "@", "\t", "\r")) else value for value in values])
     response = make_response("\ufeff" + output.getvalue())
     response.headers["Content-Type"] = "text/csv; charset=utf-8"
     response.headers["Content-Disposition"] = 'attachment; filename="phone-directory.csv"'
