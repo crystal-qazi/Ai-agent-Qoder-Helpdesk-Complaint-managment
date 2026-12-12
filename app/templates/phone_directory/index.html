@@ -22,26 +22,26 @@
   <div class="overflow-x-auto">
     <table class="w-full">
       <thead class="bg-gray-50"><tr>
-        <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-gray-500">Name</th>
-        <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-gray-500">Designation</th>
-        <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-gray-500">Department</th>
-        <th class="px-5 py-3 text-left text-xs font-semibold uppercase text-gray-500">Extension</th>
-        {% if current_user.has_permission('phone_directory.edit') or current_user.has_permission('phone_directory.delete') %}<th class="px-5 py-3 text-right text-xs font-semibold uppercase text-gray-500">Actions</th>{% endif %}
+        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Name</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Designation</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Department</th>
+        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Extension</th>
+        {% if current_user.has_permission('phone_directory.edit') or current_user.has_permission('phone_directory.delete') %}<th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Actions</th>{% endif %}
       </tr></thead>
       <tbody class="divide-y divide-gray-100">
       {% for contact in contacts %}<tr class="hover:bg-gray-50">
-        <td class="px-5 py-4 text-sm font-medium text-gray-900">{{ contact.name or "—" }}</td>
-        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.designation or "—" }}</td>
-        <td class="px-5 py-4 text-sm text-gray-600">{{ contact.department.name if contact.department else "—" }}</td>
-        <td class="px-5 py-4 text-sm font-semibold text-primary-700">{{ contact.extension }}</td>
-        {% if current_user.has_permission('phone_directory.edit') or current_user.has_permission('phone_directory.delete') %}<td class="px-5 py-4 text-right text-sm space-x-3">
+        <td class="px-4 py-4 text-sm font-medium text-gray-900">{{ contact.name or "—" }}</td>
+        <td class="px-4 py-4 text-sm text-gray-600">{{ contact.designation or "—" }}</td>
+        <td class="px-4 py-4 text-sm text-gray-600">{{ contact.department.name if contact.department else "—" }}</td>
+        <td class="px-4 py-4 text-sm font-semibold text-primary-700">{{ contact.extension }}</td>
+        {% if current_user.has_permission('phone_directory.edit') or current_user.has_permission('phone_directory.delete') %}<td class="px-4 py-4 text-right text-sm space-x-3">
           {% if current_user.has_permission('phone_directory.edit') %}<a class="text-primary-600" href="{{ url_for('phone_directory.edit', contact_id=contact.id) }}">Edit</a>{% endif %}
           {% if current_user.has_permission('phone_directory.delete') %}<form class="inline" method="POST" action="{{ url_for('phone_directory.delete', contact_id=contact.id) }}" onsubmit="return confirm('Delete this contact?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-red-600" type="submit">Delete</button></form>{% endif %}
         </td>{% endif %}
-      </tr>{% else %}<tr><td colspan="5" class="px-5 py-12 text-center text-sm text-gray-500">No contacts found.</td></tr>{% endfor %}
+      </tr>{% else %}<tr><td colspan="5" class="px-4 py-12 text-center text-sm text-gray-500">No contacts found.</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
-  <div class="px-5 py-3 border-t border-gray-100 text-xs text-gray-500">{{ contacts|length }} contact(s)</div>
+  <div class="px-4 py-3 border-t border-gray-100 text-xs text-gray-500">{{ contacts|length }} contact(s)</div>
 </div>
 {% endblock %}
