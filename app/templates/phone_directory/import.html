@@ -4,7 +4,7 @@
 {% block page_description %}Upload a CSV file with Name, Designation, Department, and Extension columns.{% endblock %}
 {% block content %}
 <div class="max-w-2xl bg-white rounded-xl border border-gray-200 p-6 space-y-5">
-  <p class="text-sm text-gray-600">Use an existing department name exactly as shown in the system. Imports are validated as a batch; if a row is invalid, no contacts are imported.</p>
+  <p class="text-sm text-gray-600">Name, Designation, and Department may be left blank. Extension is required. If a Department is provided, it must match an existing department. Imports are validated as a batch; if a row is invalid, no contacts are imported.</p>
   <a class="btn btn-secondary" href="{{ url_for('phone_directory.csv_template') }}">Download CSV template</a>
   <form method="POST" enctype="multipart/form-data" class="space-y-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
