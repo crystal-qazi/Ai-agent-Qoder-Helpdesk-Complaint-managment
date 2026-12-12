@@ -7,7 +7,6 @@ Run after configuring the target database:
 This script inserts missing department names only. It never drops or alters records.
 """
 import argparse
-import os
 import sys
 from pathlib import Path
 
