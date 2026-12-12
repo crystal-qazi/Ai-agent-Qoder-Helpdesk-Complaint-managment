@@ -42,6 +42,34 @@
       </tbody>
     </table>
   </div>
-  <div class="px-4 py-3 border-t border-gray-100 text-xs text-gray-500">{{ contacts|length }} contact(s)</div>
+  <div class="px-4 py-3 border-t border-gray-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs text-gray-500">
+      Showing {{ pagination.first or 0 }}–{{ pagination.last or 0 }} of {{ pagination.total }} contact(s)
+      · Page {{ pagination.page }} of {{ pagination.pages or 1 }}
+    </p>
+    {% if pagination.pages > 1 %}
+    <nav class="flex flex-wrap items-center gap-2" aria-label="Phone directory pagination">
+      {% if pagination.has_prev %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('phone_directory.index', page=1, search=search, department_id=department_id) }}">First</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('phone_directory.index', page=pagination.prev_num, search=search, department_id=department_id) }}">Previous</a>
+      {% endif %}
+      {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if page_num %}
+          {% if page_num == pagination.page %}
+          <span class="btn btn-primary btn-sm" aria-current="page">{{ page_num }}</span>
+          {% else %}
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('phone_directory.index', page=page_num, search=search, department_id=department_id) }}">{{ page_num }}</a>
+          {% endif %}
+        {% else %}
+        <span class="px-1 text-gray-400">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('phone_directory.index', page=pagination.next_num, search=search, department_id=department_id) }}">Next</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('phone_directory.index', page=pagination.pages, search=search, department_id=department_id) }}">Last</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

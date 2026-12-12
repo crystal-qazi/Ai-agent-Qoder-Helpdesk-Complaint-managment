@@ -42,8 +42,11 @@ def _unique_code(model, name, max_length=30):
 @can_manage_config
 def list_departments():
     """List all departments."""
-    departments = Department.query.order_by(Department.name).all()
-    return render_template('admin/departments.html', departments=departments)
+    page = request.args.get('page', 1, type=int)
+    pagination = Department.query.order_by(Department.name, Department.id).paginate(
+        page=page, per_page=25, error_out=False
+    )
+    return render_template('admin/departments.html', pagination=pagination, departments=pagination.items)
 
 
 @admin_bp.route('/departments/create', methods=['GET', 'POST'])

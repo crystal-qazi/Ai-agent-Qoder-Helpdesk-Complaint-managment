@@ -41,10 +41,13 @@ def index():
         ))
     if department_id:
         query = query.filter(PhoneContact.department_id == department_id)
-    contacts = query.order_by(PhoneContact.name.asc()).all()
+    page = request.args.get("page", 1, type=int)
+    pagination = query.order_by(PhoneContact.name.asc(), PhoneContact.id.asc()).paginate(
+        page=page, per_page=25, error_out=False
+    )
     return render_template(
-        "phone_directory/index.html", contacts=contacts, departments=_departments(),
-        search=search, department_id=department_id,
+        "phone_directory/index.html", pagination=pagination, contacts=pagination.items,
+        departments=_departments(), search=search, department_id=department_id,
     )
 
 

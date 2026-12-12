@@ -64,5 +64,34 @@
             </tbody>
         </table>
     </div>
+    <div class="px-6 py-4 border-t border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-500">
+            Showing {{ pagination.first or 0 }}–{{ pagination.last or 0 }} of {{ pagination.total }} department(s)
+            · Page {{ pagination.page }} of {{ pagination.pages or 1 }}
+        </p>
+        {% if pagination.pages > 1 %}
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Department pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('admin.list_departments', page=1) }}" class="btn btn-secondary btn-sm">First</a>
+            <a href="{{ url_for('admin.list_departments', page=pagination.prev_num) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                    <span class="btn btn-primary btn-sm" aria-current="page">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('admin.list_departments', page=page_num) }}" class="btn btn-secondary btn-sm">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                <span class="px-1 text-gray-400">…</span>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('admin.list_departments', page=pagination.next_num) }}" class="btn btn-secondary btn-sm">Next</a>
+            <a href="{{ url_for('admin.list_departments', page=pagination.pages) }}" class="btn btn-secondary btn-sm">Last</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
