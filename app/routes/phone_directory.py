@@ -69,7 +69,9 @@ def create():
                 name=name, designation=designation, department_id=department.id,
                 extension=extension,
             )
-            contact.save(current_user.id)
+            contact.created_by_user_id = current_user.id
+            contact.updated_by_user_id = current_user.id
+            db.session.add(contact)
             db.session.commit()
             flash("Contact created successfully.", "success")
             return redirect(url_for("phone_directory.index"))
@@ -98,7 +100,9 @@ def edit(contact_id):
             contact.designation = designation
             contact.extension = extension
             contact.department_id = department.id
-            contact.save(current_user.id)
+            contact.updated_by_user_id = current_user.id
+            contact.version = (contact.version or 0) + 1
+            db.session.add(contact)
             db.session.commit()
             flash("Contact updated successfully.", "success")
             return redirect(url_for("phone_directory.index"))
@@ -130,7 +134,8 @@ def export_csv():
         PhoneContact.is_active.is_(True), Department.is_active.is_(True)
     ).order_by(PhoneContact.name.asc()).all()
     for contact in contacts:
-        writer.writerow([contact.name, contact.designation, contact.department.name, contact.extension])
+        values = [contact.name, contact.designation, contact.department.name, contact.extension]
+        writer.writerow([("'" + value) if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value for value in values])
     response = make_response("\ufeff" + output.getvalue())
     response.headers["Content-Type"] = "text/csv; charset=utf-8"
     response.headers["Content-Disposition"] = 'attachment; filename="phone-directory.csv"'
