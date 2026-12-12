@@ -156,3 +156,22 @@ python -m unittest tests.unit.test_auth_session_hardening -v
 ```
 
 The dedicated MySQL RBAC integration suite has its own test-database setup and must only be run after verifying its `TEST_DB_NAME` and connection settings. Never point integration tests at development or production databases.
+
+
+## Phone directory
+
+The internal phone directory stores contact name, designation, department, and extension. Access is controlled by granular role permissions:
+
+- `phone_directory.view`, `phone_directory.create`, `phone_directory.edit`, and `phone_directory.delete`
+- `phone_directory.import` and `phone_directory.export`
+
+After pulling the feature, apply the schema migration and rerun the idempotent seed script so the new permissions are created and assigned:
+
+```bat
+set FLASK_ENV=development
+set FLASK_APP=app:create_app
+flask db upgrade
+python scripts/seed_dev_mysql.py
+```
+
+Import and export currently use UTF-8 CSV files with the columns `Name, Designation, Department, Extension`. Imported department names must match an active department already configured in the application. Imports are validated as a batch and reject the whole file if any row is invalid.
