@@ -20,10 +20,15 @@ def upgrade():
 
 
 def downgrade():
-    # Existing records may contain NULL values; fill them before restoring NOT NULL.
-    op.execute("UPDATE phone_contacts SET name = '' WHERE name IS NULL")
-    op.execute("UPDATE phone_contacts SET designation = '' WHERE designation IS NULL")
-    # A department cannot be safely inferred for NULL rows; keep this column nullable
-    # on downgrade rather than risking data loss or inventing a department.
+    connection = op.get_bind()
+    for column in ("name", "designation", "department_id"):
+        has_nulls = connection.execute(
+            sa.text(f"SELECT 1 FROM phone_contacts WHERE {column} IS NULL LIMIT 1")
+        ).first()
+        if has_nulls:
+            raise RuntimeError(
+                f"Cannot make phone_contacts.{column} NOT NULL while NULL values exist."
+            )
     op.alter_column("phone_contacts", "name", existing_type=sa.String(length=150), nullable=False)
     op.alter_column("phone_contacts", "designation", existing_type=sa.String(length=120), nullable=False)
+    op.alter_column("phone_contacts", "department_id", existing_type=sa.Integer(), nullable=False)
