@@ -1,6 +1,7 @@
 """Permission-controlled internal phone directory."""
 import csv
 import io
+from datetime import datetime
 
 from flask import Blueprint, abort, flash, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -109,7 +110,10 @@ def edit(contact_id):
 def delete(contact_id):
     _require("phone_directory.delete")
     contact = PhoneContact.query.filter_by(id=contact_id, is_active=True).first_or_404()
-    contact.delete(current_user.id)
+    contact.is_active = False
+    contact.deleted_at = datetime.utcnow()
+    contact.deleted_by_user_id = current_user.id
+    contact.updated_by_user_id = current_user.id
     db.session.commit()
     flash("Contact deleted.", "success")
     return redirect(url_for("phone_directory.index"))
